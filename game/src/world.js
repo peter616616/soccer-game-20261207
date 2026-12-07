@@ -555,6 +555,23 @@ function contactBall(world) {
         world.events |= EVENT_POST;
         return;
       }
+      if (player.role !== 'GK' && speed > 650) {
+        // A driven shot deflects off a body instead of dying on it:
+        // it stays live, can still find the net off a deflection, and
+        // a blocked shot gives the keeper's defence a rebound to deal
+        // with. Passes (slower) are cushioned below, never deflected.
+        const nx = (ball.x - player.x) / (d || 1);
+        const ny = (ball.y - player.y) / (d || 1);
+        const dot = ball.vx * nx + ball.vy * ny;
+        if (dot < 0) {
+          ball.vx = (ball.vx - 2 * dot * nx) * 0.6;
+          ball.vy = (ball.vy - 2 * dot * ny) * 0.6;
+        }
+        ball.x = player.x + nx * (player.radius + ball.radius + 1);
+        ball.y = player.y + ny * (player.radius + ball.radius + 1);
+        world.events |= EVENT_POST;
+        return;
+      }
       if (speed > TRAP_SPEED) {
         ball.vx *= 0.42;
         ball.vy *= 0.42;

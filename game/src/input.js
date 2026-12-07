@@ -31,7 +31,8 @@ export function createInput(canvas) {
     if (event.repeat) return;
     keys.add(codeOf(event));
     if (event.code === 'Space') {
-      input.kickPressed = true;
+      // Charge while held; the shot goes on release, so a tap is a
+      // soft shot and a full hold is a driven one.
       input.kickHeld = true;
       input.kickHeldSeconds = 0;
     }
@@ -43,7 +44,10 @@ export function createInput(canvas) {
   });
   window.addEventListener('keyup', (event) => {
     keys.delete(codeOf(event));
-    if (event.code === 'Space') input.kickHeld = false;
+    if (event.code === 'Space' && input.kickHeld) {
+      input.kickPressed = true;
+      input.kickHeld = false;
+    }
   });
   window.addEventListener('blur', () => {
     keys.clear();
